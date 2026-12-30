@@ -1,0 +1,11 @@
+# Development progress log
+- Phase 0: environment + Acrylic Studio stack inspected; silhouette-card-maker and kirigami (both MIT) read for specification only.
+- Phase 1: core (units, geometry, model, project format with migrations, atomic saves, autosave/recovery).
+- Phase 2: renderer (single QPainter renderer for screen/PNG/PDF), designer editing logic, templates, fonts.
+- Phase 3: deck model (variants, backs, CSV, fingerprints), layout engine, duplex maths verified by an independent physical oracle.
+- Phase 4: PDF/PNG export (lossless images, exact MediaBox), cut export (SVG/DXF + reader for validation), finishing masks, history/reprint, job packages.
+- Phase 5: calibration (sheet, manual maths, scanner analysis, repeat statistics).
+- Phase 6: Qt UI (four workspaces, canvas, wizard, profiles, main window, autosave/recovery).
+- Phase 7: GUI self test (`--selftest`), screenshots, performance and workflow tests; 97 automated tests.
+- Phase 8: icon, build script, PyInstaller package, packaged-exe self test.
+- Phase 9: docs, samples, final report.

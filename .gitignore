@@ -1,0 +1,13 @@
+# environment and build output
+.venv/
+build/
+dist/
+dist_imports_keep/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# personal projects and artwork: never upload (this repository is public)
+imports/
+/*.cpsproj
+*.bak

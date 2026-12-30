@@ -1,0 +1,484 @@
+{
+ "app": "Card Print Studio",
+ "version": "1.0.0",
+ "created": "2026-12-12T22:40:33",
+ "job_name": "LoveLetter-sample",
+ "project": "Love Letter style sample",
+ "deck": "Love Letter style deck",
+ "sheet_mm": [
+  297.0,
+  210.0
+ ],
+ "orientation": "landscape",
+ "total_cards": 20,
+ "total_sheets": 3,
+ "cards_per_sheet": 8,
+ "utilization": 0.6034,
+ "duplex_mirror_axis": "y",
+ "settings": {
+  "sheet_name": "A4",
+  "sheet_w": 210.0,
+  "sheet_h": 297.0,
+  "orientation": "auto",
+  "margin": 5.0,
+  "gutter": 1.25,
+  "bleed": 0.0,
+  "bleed_mode": "none",
+  "layout": "grid",
+  "allow_rotate": true,
+  "duplex": "manual",
+  "flip": "long",
+  "page_order": "fronts_then_backs",
+  "reverse_backs": false,
+  "mirror_back_art": false,
+  "cut_mode": "silhouette",
+  "plotter_id": "t_cameo5alpha",
+  "material_id": "m_navigator250",
+  "printer_id": "p_epson_l6270",
+  "calibration": {
+   "front": {
+    "id": "cal_8b8e53617820",
+    "name": "Front",
+    "dx": 0.0,
+    "dy": 0.0,
+    "rotation": 0.0,
+    "sx": 1.0,
+    "sy": 1.0,
+    "shear": 0.0,
+    "samples": 0,
+    "stddev_mm": 0.0,
+    "note": "",
+    "separate_back": true
+   },
+   "back": {
+    "id": "cal_8fc4e2de1616",
+    "name": "Back",
+    "dx": 0.0,
+    "dy": 0.0,
+    "rotation": 0.0,
+    "sx": 1.0,
+    "sy": 1.0,
+    "shear": 0.0,
+    "samples": 0,
+    "stddev_mm": 0.0,
+    "note": "",
+    "separate_back": true
+   }
+  },
+  "dpi": 300,
+  "crop_marks": false,
+  "cut_lines": false,
+  "guillotine_guides": false,
+  "sheet_ids": true,
+  "actual_size_reminder": true,
+  "exclude_reg_from_lamination": true,
+  "auto_mark_length": true,
+  "price_currency": "EUR",
+  "back_orientation": "physical_top",
+  "manual_offsets": {},
+  "contour_simplify": 0.05,
+  "job_name": "LoveLetter-sample"
+ },
+ "material": {
+  "id": "m_navigator250",
+  "name": "Navigator Hard Cover 250 g/m2",
+  "manufacturer": "Navigator",
+  "paper_size": "A4",
+  "weight_gsm": 250,
+  "thickness_mm": 0.0,
+  "finish": "matte",
+  "coating": "single",
+  "opacity_notes": "",
+  "printer_media": "Matte / Plain (try Epson Photo Paper Matte)",
+  "print_quality": "High",
+  "duplex": "manual",
+  "calibration_id": "",
+  "drying_time_s": 120,
+  "lamination": "none",
+  "lamination_thickness_mm": 0.0,
+  "blade_depth": "",
+  "cut_force": "",
+  "cut_speed": "",
+  "cut_passes": 0,
+  "cost_per_sheet": 0.15,
+  "verified": false,
+  "notes": "UNVERIFIED starter value - record your own tested settings. Heavy stock: expect manual duplex; check the printer's rear-feed rating."
+ },
+ "printer": {
+  "id": "p_epson_l6270",
+  "name": "Epson EcoTank L6270 (starter profile)",
+  "paper_sizes": [
+   "A4",
+   "A5",
+   "A6",
+   "B5",
+   "US Letter",
+   "10x15 cm",
+   "13x18 cm"
+  ],
+  "margin_top": 3.0,
+  "margin_bottom": 3.0,
+  "margin_left": 3.0,
+  "margin_right": 3.0,
+  "borderless_supported": true,
+  "auto_duplex_max_gsm": 0.0,
+  "auto_duplex_sizes": [
+   "A4",
+   "US Letter"
+  ],
+  "manual_duplex_notes": "Automatic duplex is documented by Epson for plain paper in specific sizes only; the exact supported weight range must be checked in the printer manual. Heavy, coated or photo paper should be printed with manual duplex: print the fronts, let them dry, reload as described by the job instructions, then print the backs.",
+  "feed_orientation": "Portrait, short edge first, print side up (rear paper feed - verify on your unit)",
+  "output_orientation": "Printed side up in the output tray (verify on your unit)",
+  "drying_time_s": 180,
+  "recommended_driver": "Select the media type matching the paper (Plain / Matte / Photo Paper Glossy), Quality High, disable 'Fit to page', scale 100% / Actual size, disable borderless expansion for exact dimensions.",
+  "verified": false,
+  "notes": "Starter profile compiled from general documentation of the EcoTank L-series: margins, duplex and borderless capability are UNVERIFIED for this unit. Edit after test prints."
+ },
+ "plotter": {
+  "id": "t_cameo5alpha",
+  "name": "Silhouette Cameo 5 Alpha (4-mark, unverified)",
+  "registration": "four_L",
+  "mark_inset": 10.0,
+  "mark_length": 5.0,
+  "mark_thickness": 1.0,
+  "mark_clearance": 2.0,
+  "min_mark_length": 3.0,
+  "max_width": 0.0,
+  "max_height": 0.0,
+  "verified": false,
+  "notes": "Four L-shaped registration marks (one per corner). Dimensions follow the public Silhouette Card Maker specification (MIT): 10 mm inset, 5 mm arms, 1 mm line. They have NOT been validated on a real Cameo 5 Alpha by this application. Check them in Silhouette Studio's Registration Marks panel, adjust below if your unit/software version differs, and run a test cut."
+ },
+ "calibration": {
+  "front": {
+   "id": "cal_8b8e53617820",
+   "name": "Front",
+   "dx": 0.0,
+   "dy": 0.0,
+   "rotation": 0.0,
+   "sx": 1.0,
+   "sy": 1.0,
+   "shear": 0.0,
+   "samples": 0,
+   "stddev_mm": 0.0,
+   "note": "",
+   "separate_back": true
+  },
+  "back": {
+   "id": "cal_8fc4e2de1616",
+   "name": "Back",
+   "dx": 0.0,
+   "dy": 0.0,
+   "rotation": 0.0,
+   "sx": 1.0,
+   "sy": 1.0,
+   "shear": 0.0,
+   "samples": 0,
+   "stddev_mm": 0.0,
+   "note": "",
+   "separate_back": true
+  }
+ },
+ "cards": [
+  {
+   "name": "Spy",
+   "quantity": 2
+  },
+  {
+   "name": "Guard [Art 1]",
+   "quantity": 5
+  },
+  {
+   "name": "Priest",
+   "quantity": 2
+  },
+  {
+   "name": "Baron",
+   "quantity": 2
+  },
+  {
+   "name": "Handmaid",
+   "quantity": 2
+  },
+  {
+   "name": "Prince",
+   "quantity": 2
+  },
+  {
+   "name": "Chancellor",
+   "quantity": 2
+  },
+  {
+   "name": "King",
+   "quantity": 1
+  },
+  {
+   "name": "Countess",
+   "quantity": 1
+  },
+  {
+   "name": "Princess",
+   "quantity": 1
+  }
+ ],
+ "sheets": [
+  {
+   "sheet": 1,
+   "cards": [
+    {
+     "seq": 0,
+     "card": "Spy",
+     "card_id": "c_7bb239b8daf0",
+     "x_mm": 19.625,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 1,
+     "card": "Spy",
+     "card_id": "c_7bb239b8daf0",
+     "x_mm": 84.375,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 2,
+     "card": "Guard [Art 1]",
+     "card_id": "c_2a3a7b8ed730",
+     "x_mm": 149.125,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 3,
+     "card": "Guard [Art 2]",
+     "card_id": "c_2a3a7b8ed730",
+     "x_mm": 213.875,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 4,
+     "card": "Guard [Art 3]",
+     "card_id": "c_2a3a7b8ed730",
+     "x_mm": 19.625,
+     "y_mm": 105.625,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 5,
+     "card": "Guard [Art 4]",
+     "card_id": "c_2a3a7b8ed730",
+     "x_mm": 84.375,
+     "y_mm": 105.625,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 6,
+     "card": "Guard [Art 5]",
+     "card_id": "c_2a3a7b8ed730",
+     "x_mm": 149.125,
+     "y_mm": 105.625,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 7,
+     "card": "Priest",
+     "card_id": "c_62c04d0cd44c",
+     "x_mm": 213.875,
+     "y_mm": 105.625,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    }
+   ]
+  },
+  {
+   "sheet": 2,
+   "cards": [
+    {
+     "seq": 8,
+     "card": "Priest",
+     "card_id": "c_62c04d0cd44c",
+     "x_mm": 19.625,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 9,
+     "card": "Baron",
+     "card_id": "c_243440b56131",
+     "x_mm": 84.375,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 10,
+     "card": "Baron",
+     "card_id": "c_243440b56131",
+     "x_mm": 149.125,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 11,
+     "card": "Handmaid",
+     "card_id": "c_01d350664a62",
+     "x_mm": 213.875,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 12,
+     "card": "Handmaid",
+     "card_id": "c_01d350664a62",
+     "x_mm": 19.625,
+     "y_mm": 105.625,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 13,
+     "card": "Prince",
+     "card_id": "c_61d76f317c87",
+     "x_mm": 84.375,
+     "y_mm": 105.625,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 14,
+     "card": "Prince",
+     "card_id": "c_61d76f317c87",
+     "x_mm": 149.125,
+     "y_mm": 105.625,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 15,
+     "card": "Chancellor",
+     "card_id": "c_08d1ebb71d0b",
+     "x_mm": 213.875,
+     "y_mm": 105.625,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    }
+   ]
+  },
+  {
+   "sheet": 3,
+   "cards": [
+    {
+     "seq": 16,
+     "card": "Chancellor",
+     "card_id": "c_08d1ebb71d0b",
+     "x_mm": 19.625,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 17,
+     "card": "King",
+     "card_id": "c_f3442a300d96",
+     "x_mm": 84.375,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 18,
+     "card": "Countess",
+     "card_id": "c_e2d3e616a7f4",
+     "x_mm": 149.125,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    },
+    {
+     "seq": 19,
+     "card": "Princess",
+     "card_id": "c_539606e3addb",
+     "x_mm": 213.875,
+     "y_mm": 15.475,
+     "w_mm": 63.5,
+     "h_mm": 88.9,
+     "rotation": 0
+    }
+   ]
+  }
+ ],
+ "files": [
+  "Fronts.pdf",
+  "Backs.pdf",
+  "Duplex.pdf",
+  "previews\\sheet_001_front.png",
+  "previews\\sheet_001_back.png",
+  "previews\\sheet_002_front.png",
+  "previews\\sheet_002_back.png",
+  "previews\\sheet_003_front.png",
+  "previews\\sheet_003_back.png",
+  "cut\\cut_sheet_001.svg",
+  "cut\\cut_sheet_001.dxf",
+  "cut\\cut_sheet_002.svg",
+  "cut\\cut_sheet_002.dxf",
+  "cut\\cut_sheet_003.svg",
+  "cut\\cut_sheet_003.dxf",
+  "alignment_test/alignment_test.pdf",
+  "alignment_test/alignment_test.dxf",
+  "alignment_test/alignment_test.svg",
+  "finishing/finish_sheet_002_front.png",
+  "finishing/finish_sheet_002_front.pdf",
+  "finishing/finish_sheet_002_front.svg",
+  "finishing/lamination_exclusion.png",
+  "finishing/lamination_exclusion.svg",
+  "INSTRUCTIONS.txt"
+ ],
+ "preflight": [
+  [
+   "warning",
+   "plotter-unverified",
+   "Plotter profile 'Silhouette Cameo 5 Alpha (4-mark, unverified)' has not been validated on real hardware. Do a one-sheet alignment test before cutting a full job."
+  ],
+  [
+   "info",
+   "material-unverified",
+   "Material profile 'Navigator Hard Cover 250 g/m2' contains unverified starter values."
+  ],
+  [
+   "warning",
+   "single-coated",
+   "'Navigator Hard Cover 250 g/m2' is coated on one side only: the back side may print poorly."
+  ]
+ ],
+ "hardware_validation": "Plotter, printer and material values are unverified unless flagged verified=true in their profile."
+}

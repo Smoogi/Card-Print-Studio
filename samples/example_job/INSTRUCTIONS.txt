@@ -1,0 +1,57 @@
+JOB: LoveLetter-sample
+Created: 2026-12-12 22:40 by Card Print Studio 1.0.0
+
+Cards: 20 on 3 sheet(s) of 297 x 210 mm (landscape), 8 per sheet, paper utilisation 60%.
+ALWAYS print at 100% / Actual size - never 'Fit to page'.
+
+Material: Navigator Hard Cover 250 g/m2 (250 g/m2, matte, UNVERIFIED)
+  Printer media setting: Matte / Plain (try Epson Photo Paper Matte), quality: High, drying: 120 s
+Printer: Epson EcoTank L6270 (starter profile) (UNVERIFIED)
+  Select the media type matching the paper (Plain / Matte / Photo Paper Glossy), Quality High, disable 'Fit to page', scale 100% / Actual size, disable borderless expansion for exact dimensions.
+
+MANUAL DUPLEX PRINTING
+
+Always print at 100% / Actual Size. Do NOT use 'Fit to page', 'Shrink to fit' or borderless expansion.
+
+1. Print Fronts.pdf (all 3 page(s)) on Epson EcoTank L6270 (starter profile). Mark the top edge of the first sheet with a pencil.
+2. Let the ink dry for at least 120 seconds before handling.
+3. Without changing the order of the sheets, turn the stack over about its LONG edge (like turning the page of a book),
+   and load it so that the printer prints on the blank side.
+   Printer feed hint: Portrait, short edge first, print side up (rear paper feed - verify on your unit).
+4. Print Backs.pdf.
+5. Verify alignment against a light source (hold the sheet to a window): fronts and backs must coincide.
+
+Test with ONE sheet first: if the back appears rotated 180 degrees or mirrored, reload the sheet the other way
+or change the flip edge in Print & Cut settings, then re-export. Printers differ in how they feed and eject paper.
+
+Printer notes: Automatic duplex is documented by Epson for plain paper in specific sizes only; the exact supported weight range must be checked in the printer manual. Heavy, coated or photo paper should be printed with manual duplex: print the fronts, let them dry, reload as described by the job instructions, then print the backs.
+
+MANUAL CUTTING SEQUENCE (guillotine / trimmer)
+  1. Cut along the horizontal guide ticks first to separate rows, then along the vertical ones.
+  2. Distinct vertical cut positions on sheet 1: 19.62, 83.12, 84.38, 147.88, 149.12, 212.62, 213.88, 277.38 mm from the left edge.
+
+SILHOUETTE PRINT & CUT WORKFLOW (Cameo 5 Alpha - UNVERIFIED on hardware by this application)
+
+This job was prepared for a plotter profile that has NOT been validated on a physical machine. Always run the
+alignment test sheet first and confirm that the cut lands on the printed card edges before cutting a full job.
+
+Files: Fronts.pdf (print), cut/cut_sheet_NNN.dxf (cut lines, works in the FREE Silhouette Studio Basic Edition),
+cut/cut_sheet_NNN.svg (same geometry; SVG import needs Silhouette Studio Designer Edition or higher - optional).
+No native .studio3 project is generated: that format is proprietary and not validated here.
+
+1. Print Fronts.pdf (or Duplex.pdf) at 100% / Actual size on 297 x 210 mm paper. Do not scale or fit to page.
+2. In Silhouette Studio open Page Setup: set the page size to a custom size of 297 x 210 mm, choose the matching cutting mat / media, and turn ON Registration Marks (four corner marks).
+   Expected marks (from the plotter profile): inset 10 mm from the paper edges, arms 5 mm long, 1 mm thick.
+3. File > Open the DXF for the sheet you printed. It contains three layers: CUT (red lines to cut), REG_MARKS (reference
+   copy of the printed marks) and SHEET (the page outline).
+4. Select ALL imported lines and in the Transform/Position panel set X = 0 and Y = 0 (the page outline's top-left corner
+   becomes the page origin). Check that the REG_MARKS reference lines lie exactly over Studio's own marks. If they do not,
+   edit the plotter profile (inset / arm length) to match your Studio version and re-export.
+5. Delete the SHEET outline and the REG_MARKS reference lines. Keep only the CUT lines. Set the line colour of the cut
+   lines to Cut and everything else to No Cut.
+6. Load the printed sheet on the mat as shown by Studio, choose the material settings from your material profile
+   (blade depth/force/speed are NOT preset; use your own tested values) and start with Send > Register.
+7. Do a test cut on the first sheet and measure the result before cutting the rest.
+
+Laminated or holographic film: keep the film away from the registration marks, reflective films can prevent the optical
+sensor from reading them (see finishing/lamination_exclusion.*).
