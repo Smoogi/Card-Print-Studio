@@ -50,8 +50,8 @@ class MainWindow(QMainWindow):
         self.designer = DesignerWorkspace(self); self.decks = DeckManager(self); self.print = PrintStudio(self); self.profiles = ProfilesWorkspace(self)
         from .rulebookws import RulebookWorkspace
         self.rulebook = RulebookWorkspace(self)
-        from .insertws import InsertWorkspace
-        self.inserts = InsertWorkspace(self)
+        from .boxws import GridBoxPanel
+        self.inserts = GridBoxPanel(self)
         for w in (self.designer, self.decks, self.print, self.profiles, self.rulebook, self.inserts): self.stack.addWidget(w)
         self._build_toolbar(); self._build_menus()
         self.statusBar().showMessage("Ready")

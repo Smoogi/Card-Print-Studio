@@ -159,6 +159,7 @@ class Project:
         for t in (self.data.themes or {}).values():
             from .rbtheme import collect_assets
             used |= collect_assets(t)
+        used.add((self.data.grid_box or {}).get("image", ""))                  # the picture on a box lid
         return [h for h in self.data.assets if h not in used and self.data.assets[h].kind != "font"]
 
     # ------------------------------------------------------------------ save / load

@@ -115,17 +115,6 @@ def test_pdf_page_size(qapp, tmp_path):
     assert data.startswith(b"%PDF") and b"/MediaBox" in data
 
 
-def test_workspace_saves_to_project(win):
-    ws = win.inserts
-    win.goto(5)
-    ws.rows[0][1].setValue(70); ws.rebuild()
-    assert win.project.data.inserts and win.project.data.inserts[0]["counts"][0] == 70
-    # reopening the project restores the design
-    ws.load_spec(G.InsertSpec()); ws.refresh()
-    assert ws.rows[0][1].value() == 70 and ws.des.dims["stacks"][0][1] == 70
-    win.project.dirty = False
-
-
 def test_box_fits_tray_and_lid_slides_over_base():
     t = G.design(G.InsertSpec())
     b = G.BoxSpec(content_w=t.dims["outer"][0], content_l=t.dims["outer"][1], content_h=t.dims["height"])
@@ -148,26 +137,6 @@ def test_box_warnings_and_exports(tmp_path):
     assert any(f.endswith(".dxf") for f in files)
     txt = open([f for f in files if f.endswith(".txt")][0], encoding="utf-8").read()
     assert "two-piece box" in txt and "slip-on lid" in txt
-
-
-def test_workspace_box_mode_saves(win):
-    ws = win.inserts; win.goto(5)
-    ws.mode.setCurrentIndex(1)
-    assert ws.des and ws.des.spec.kind == "box"
-    ws.lid_d.setValue(24); ws.rebuild()
-    assert win.project.data.insert_box["lid_depth"] == 24
-    ws.mode.setCurrentIndex(0); ws.load_box(G.BoxSpec()); ws.refresh()
-    assert ws.bh.value() > 40
-    win.project.dirty = False
-
-
-def test_use_my_decks_counts_unticked_cards_and_takes_two_biggest(win):
-    decks = win.project.data.decks
-    total = sum(max(0, c.quantity) for c in decks[0].cards)
-    for c in decks[0].cards: c.enabled = False
-    ws = win.inserts; ws.from_decks()
-    assert total in [r[1].value() for r in ws.rows[:2]]
-    assert all(r[1].value() == 0 for r in ws.rows[2:])
 
 
 def test_screen_order_deck_picker_and_stale_message(win):

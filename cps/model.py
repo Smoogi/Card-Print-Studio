@@ -459,4 +459,5 @@ class ProjectData:
     themes: dict[str, dict] = field(default_factory=dict)      # custom rulebook themes (rbtheme)
     inserts: list[dict] = field(default_factory=list)          # card-box insert designs (insertgen.InsertSpec dicts)
     insert_box: dict = field(default_factory=dict)             # lidded box design (insertgen.BoxSpec dict)
+    grid_box: dict = field(default_factory=dict)               # grid box design (boxgen.GridSpec dict)
     notes: str = ""

@@ -41,7 +41,7 @@ Open the SVG (or DXF in the free Silhouette Studio Basic Edition), do **not** re
 - **Card Designer:** drawing tools are down the left side; undo, duplicate, grouping and layer order are along the top. **Arrange** holds copy/paste, alignment, flipping and font import. **View** holds the grid, snapping and overlay switches.
 - **Print & Cut:** everyday settings are at the top of the left panel; the rest is under the collapsed headings below them. **Print**, **Export PDF**, **More** and **Silhouette package** stay at the bottom. **Show** (above the preview) switches the overlays.
 - **Rulebook:** above the text are headings, bold, italic and lists; **Insert** holds quotes, page breaks, callouts, columns, cards, tables, separators and cover pages; **File** imports Markdown and shares the rulebook. On the right, **Page and print** is open and theme, styling, text and margins, and sheet output are collapsed. **Export PDF**, **Print** and **Print & cut** stay at the bottom.
-- **Inserts:** rarely changed sizes are under **Advanced**.
+- **Inserts:** settings are grouped in sections that fold open and shut.
 
 ## 5. Calibration (Print & Cut > Calibration wizard)
 1. Export the calibration PDF and print front+back with your real settings. 2. Measure by hand (offset, rotation, span) or scan both sides (300-600 dpi, cropped to paper). 3. Repeat 3+ times; the result tab separates systematic from random error and warns when feed variation dominates. 4. Apply: the correction affects the printed back only, never cut geometry. Verify with the alignment test.
@@ -216,18 +216,18 @@ The pieces open in **Print & Cut Studio** and work like cards: same paper, regis
 - **Invert** swaps ticked and unticked. **Highlight all** selects every listed row (Ctrl+A).
 
 
-## Inserts (card box trays)
+## Inserts (game boxes)
 
-The **Inserts** workspace (Ctrl+5) designs a paper tray that holds your sleeved card stacks side by side, with a divider between them, and exports flat patterns for the Silhouette.
+The **Inserts** workspace (Ctrl+5) designs a box with compartments and exports it for printing and cutting. The settings on the left fold open and shut.
 
-1. Pick the sleeve size (standard TCG sleeves are 66 x 91 mm) and set the thickness of one sleeved card (0.5 mm is a typical guess: measure 20 cards and divide).
-2. Enter up to four stacks. **Use my decks** fills in the names and card counts from your decks (every card in your two biggest decks, ticked or not).
-3. Set the wall height. The insert is kept under the **Maximum insert height** (45 mm by default); the report warns if the walls, the paper, or the card stacks do not fit.
-4. Choose scoring lines or perforated folds, the sheet size (A4 by default) and the finger scoop size.
+1. **Layout:** choose rows and columns, then pick decks for each compartment. **+ Add deck** stacks another deck underneath. **False bottoms** raises shorter stacks to the height of the tallest.
+2. **Cards:** choose your sleeves, or *No sleeves (my cards)* to use the size of your decks. Measure a stack with a ruler and press **Set** to get the thickness of one card.
+3. **Material and lid:** card folds with glue tabs, cardboard is half-cut and bent, thick board uses separate walls. Pick a lift-off lid, hinged flap or slide-on sleeve, how far it reaches, and finger notches.
+4. **Artwork:** colours, title, a checkerboard and border like your cards, a character from a card on the lid and sides, or your own lid picture.
 
-The tray is one cross-shaped piece. Dividers are made from two pieces glued back to back, with a foot flap glued to the floor. The preview shows the cut (red), fold (blue dashed) and glue guide (grey) lines. The report lists every size, how full each stack is, and warnings.
+The **3D preview** shows the filled box (drag to turn, tick *Show the lid*); **Flat pieces** shows what gets printed and cut.
 
-Export: **Export cut files** writes one DXF and SVG per sheet plus an instructions text file. In Silhouette Studio open the DXF with import set to *As-is*, put the paper in inside face up, and cut the red lines. The blue score layer can be scored with a scoring tool, or switch the folds to perforated to cut them with the blade. **Export PDF** prints the pattern at actual size to check the fit or cut by hand.
+Export: **Template PDF** has instructions and every piece at actual size, split over pages when a piece is larger than the paper. **Print & cut** makes a PDF with registration marks and a DXF for each page. **Cut files** writes plain DXF and SVG.
 
 The cut settings for 250 g paper are not set by the app. Cut a small test piece first. This feature has not been tested on a Cameo 5 Alpha.
 
