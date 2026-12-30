@@ -29,6 +29,7 @@ class BoxView(QWidget):
         self.box, self.art, self._lid = None, {}, None
         self.yaw, self.pitch, self.zoom = -30.0, 38.0, 1.0
         self.show_lid = False
+        self.show_bottom = False
         self._drag = None
         self._textures = None
         self.setMinimumSize(360, 320)
@@ -39,6 +40,15 @@ class BoxView(QWidget):
         self._textures, self._lid = None, None
         self.update()
 
+    def bottom_image(self):
+        """The underside of the finished box."""
+        s = self.box.spec
+        for piece in self.box.pieces:
+            for f in piece.faces:
+                if B.is_bottom_face(piece, f, s):
+                    return B.face_image(piece, f, s, self.art, px=8.0)
+        return None
+
     def lid_faces(self):
         """The printed faces of the lid as seen on the finished box: top, front (+z), back, left, right."""
         if self._lid is not None: return self._lid
@@ -48,16 +58,10 @@ class BoxView(QWidget):
             for f in piece.faces:
                 if f.role == "lid_top":
                     out["top"] = B.face_image(piece, f, s, self.art, upright=s.lid_style != "sleeve")
-                elif f.role == "lid_side":
-                    if s.lid_style == "liftoff" and s.construction == "panels":
-                        keys = ("left", "right") if "long wall" in piece.name else ("front", "back")
-                    else:
-                        keys = ({0: "front", 180: "back", 90: "left", 270: "right"}[f.turn],)
-                    image = B.face_image(piece, f, s, self.art)
-                    for key in keys: out[key] = image
+                elif f.role == "lid_side" and f.side:
+                    out[f.side] = B.face_image(piece, f, s, self.art)
         if s.lid_style == "sleeve" and outer[0] > outer[1]:                  # the tube runs from side to side
-            turned = {"top": out["top"].transformed(QTransform().rotate(-90)), "front": out.get("right"), "back": out.get("left")}
-            out = {k: v for k, v in turned.items() if v is not None}
+            out["top"] = out["top"].transformed(QTransform().rotate(-90))
         for key, image in list(out.items()):
             shade = {"left": 34, "right": 34, "front": 16, "back": 16}.get(key)
             if shade:
@@ -117,6 +121,14 @@ class BoxView(QWidget):
 
     def paint(self, p, rect):
         p.fillRect(rect, QColor("#4a4d55"))
+        if self.show_bottom and self.box is not None:
+            image = self.bottom_image()
+            if image is not None:
+                k = 0.85 * min(rect.width() / image.width(), rect.height() / image.height()) * self.zoom
+                w, h = image.width() * k, image.height() * k
+                p.setRenderHint(QPainter.SmoothPixmapTransform)
+                p.drawImage(QRectF(rect.center().x() - w / 2, rect.center().y() - h / 2, w, h), image)
+            return
         if not self.box: return
         p.setRenderHint(QPainter.Antialiasing); p.setRenderHint(QPainter.SmoothPixmapTransform)
         s, dm = self.box.spec, self.box.dims
@@ -274,6 +286,9 @@ class GridBoxPanel(QWidget):
         self.lid_depth = dspin(6, 160, 0.5, 1, " mm"); f.addRow("Lid skirt depth", self.lid_depth)
         f.addRow("Finger notches", self.lid_notch)
         self.lid_play = dspin(0.2, 3, 0.1, 2, " mm"); f.addRow("Lid play per side", self.lid_play)
+        self.divider_style = QComboBox()
+        for key, label in B.DIVIDERS.items(): self.divider_style.addItem(label, key)
+        f.addRow("Dividers", self.divider_style)
         self.scoops = QCheckBox("Finger scoops (glue-tab build)"); f.addRow(self.scoops)
 
         f = section("Artwork", False)
@@ -282,12 +297,29 @@ class GridBoxPanel(QWidget):
         self.ink_btn = QPushButton(); f.addRow("Title colour", self.ink_btn)
         self.colour_btn.clicked.connect(lambda *_: self._pick_colour("colour")); self.ink_btn.clicked.connect(lambda *_: self._pick_colour("ink"))
         self.card_style = QCheckBox("Checkerboard and border, like my cards"); f.addRow(self.card_style)
-        self.lid_card, self.side_card = QComboBox(), QComboBox()
-        f.addRow("Character on the lid", self.lid_card); f.addRow("Character on the sides", self.side_card)
+        self.lid_card = QComboBox(); f.addRow("Character on the lid", self.lid_card)
+        self.side_cards = {side: QComboBox() for side in B.SIDES}
+        for side, combo in self.side_cards.items(): f.addRow(f"Character, {side} side", combo)
         row = QHBoxLayout()
         self.image_btn = QPushButton("Lid picture…"); self.image_btn.clicked.connect(lambda *_: self.choose_image()); row.addWidget(self.image_btn)
         clear = QPushButton("Remove"); clear.clicked.connect(lambda *_: self.set_image("")); row.addWidget(clear)
         f.addRow(row)
+
+        f = section("Game info", False)
+        self.info_corner, self.info_where = QComboBox(), QComboBox()
+        for combo, choices in ((self.info_corner, B.INFO_CORNERS), (self.info_where, B.INFO_PLACES)):
+            for key, label in choices.items(): combo.addItem(label, key)
+        f.addRow("Corner", self.info_corner); f.addRow("Where", self.info_where)
+        self.players, self.play_time, self.age, self.info_extra = QLineEdit(), QLineEdit(), QLineEdit(), QLineEdit()
+        for edit, label, hint in ((self.players, "Players", "2-4 players"), (self.play_time, "Play time", "30 min"),
+                                  (self.age, "Age", "10+"), (self.info_extra, "Extra line", "optional")):
+            edit.setPlaceholderText(hint); f.addRow(label, edit)
+
+        f = section("Bottom of the box", False)
+        self.bottom_title = QCheckBox("Show the game name"); f.addRow(self.bottom_title)
+        self.bottom_card = QComboBox(); f.addRow("Character", self.bottom_card)
+        self.bottom_text = QPlainTextEdit(); self.bottom_text.setPlaceholderText("What the game is about, what is in the box…")
+        self.bottom_text.setMaximumHeight(110); f.addRow("Text", self.bottom_text)
 
         f = section("Paper", False)
         self.sheet = QComboBox(); self.sheet.addItems(list(G.SHEET_PRESETS)); f.addRow("Paper size", self.sheet)
@@ -303,6 +335,7 @@ class GridBoxPanel(QWidget):
         self.view = BoxView(lambda: self.mw.project); tv.addWidget(self.view, 1)
         row = QHBoxLayout(); tv.addLayout(row)
         self.lid_on = QCheckBox("Show the lid"); self.lid_on.toggled.connect(self._show_lid); row.addWidget(self.lid_on)
+        self.bottom_on = QCheckBox("Look underneath"); self.bottom_on.toggled.connect(self._show_bottom); row.addWidget(self.bottom_on)
         row.addWidget(QLabel("Drag to turn · wheel to zoom")); row.addStretch()
         self.tabs.addTab(three, "3D preview")
         flat = QWidget(); fv = QVBoxLayout(flat)
@@ -320,8 +353,10 @@ class GridBoxPanel(QWidget):
         for w in (self.name, self.title): w.textChanged.connect(self._edited)
         for w in (self.card_w, self.card_h, self.card_mm, self.slack, self.paper_t, self.wall_h, self.lid_depth, self.lid_play, self.sheet_w, self.sheet_h):
             w.valueChanged.connect(self._edited)
-        for w in (self.lid, self.scoops, self.risers, self.card_style): w.toggled.connect(self._edited)
-        for w in (self.lid_style, self.lid_fit, self.lid_notch, self.lid_card, self.side_card): w.currentIndexChanged.connect(self._edited)
+        for w in (self.lid, self.scoops, self.risers, self.card_style, self.bottom_title): w.toggled.connect(self._edited)
+        for w in (self.players, self.play_time, self.age, self.info_extra): w.textChanged.connect(self._edited)
+        self.bottom_text.textChanged.connect(self._edited)
+        for w in (self.lid_style, self.lid_fit, self.lid_notch, self.divider_style, self.lid_card, self.bottom_card, self.info_corner, self.info_where, *self.side_cards.values()): w.currentIndexChanged.connect(self._edited)
         self.construction.currentIndexChanged.connect(self._edited)
         self.material.currentIndexChanged.connect(self._material_changed)
         self.sleeve.currentIndexChanged.connect(self._sleeve_changed)
@@ -404,7 +439,10 @@ class GridBoxPanel(QWidget):
                           scoops=self.scoops.isChecked(), sheet_name=self.sheet.currentText(), sheet_w=self.sheet_w.value(), sheet_h=self.sheet_h.value(),
                           title=self.title.text().strip(), colour=self.colour, ink=self.ink, image=self.image, risers=self.risers.isChecked(),
                           lid_style=self.lid_style.currentData(), lid_fit=self.lid_fit.currentData(), lid_notch=self.lid_notch.currentData(), card_style=self.card_style.isChecked(),
-                          lid_card=self.lid_card.currentData() or "", side_card=self.side_card.currentData() or "")
+                          lid_card=self.lid_card.currentData() or "", bottom_card=self.bottom_card.currentData() or "",
+                          **{f"{side}_card": combo.currentData() or "" for side, combo in self.side_cards.items()},
+                          divider_style=self.divider_style.currentData(), info_corner=self.info_corner.currentData(), info_where=self.info_where.currentData(), players=self.players.text(), play_time=self.play_time.text(),
+                          age=self.age.text(), info_extra=self.info_extra.text(), bottom_title=self.bottom_title.isChecked(), bottom_text=self.bottom_text.toPlainText())
 
     def load(self, s: B.GridSpec):
         self._busy = True
@@ -414,7 +452,13 @@ class GridBoxPanel(QWidget):
         self.paper_t.setValue(s.paper_t); self.construction.setCurrentIndex(max(0, self.construction.findData(s.construction)))
         self.risers.setChecked(s.risers); self.card_style.setChecked(s.card_style)
         pictured = [(f"{c.name}  ·  {d.name}", c.id) for d in self.mw.project.data.decks for c in d.cards if self._art_asset(c)]
-        for combo, key in ((self.lid_card, s.lid_card), (self.side_card, s.side_card)):
+        for combo, key in ((self.info_corner, s.info_corner), (self.info_where, s.info_where), (self.divider_style, s.divider_style)):
+            combo.setCurrentIndex(max(0, combo.findData(key)))
+        for edit, value in ((self.players, s.players), (self.play_time, s.play_time), (self.age, s.age), (self.info_extra, s.info_extra)):
+            edit.setText(value)
+        self.bottom_title.setChecked(s.bottom_title); self.bottom_text.setPlainText(s.bottom_text)
+        for combo, key in ((self.lid_card, s.lid_card), (self.bottom_card, s.bottom_card),
+                           *((combo, getattr(s, f"{side}_card")) for side, combo in self.side_cards.items())):
             combo.clear(); combo.addItem("None", "")
             for label, cid in pictured: combo.addItem(label, cid)
             combo.setCurrentIndex(max(0, combo.findData(key)))
@@ -490,7 +534,8 @@ class GridBoxPanel(QWidget):
         return self._art[key]
 
     def art(self, spec):
-        return {"picture": self.lid_image(spec.image), "lid": self.card_art(spec.lid_card), "side": self.card_art(spec.side_card)}
+        return {"picture": self.lid_image(spec.image), "lid": self.card_art(spec.lid_card), "bottom": self.card_art(spec.bottom_card),
+                **{side: self.card_art(getattr(spec, f"{side}_card")) for side in B.SIDES}}
 
     def _sheet_changed(self):
         if self._busy: return
@@ -498,6 +543,10 @@ class GridBoxPanel(QWidget):
         if name != "Custom":
             self._busy = True; self.sheet_w.setValue(G.SHEET_PRESETS[name][0]); self.sheet_h.setValue(G.SHEET_PRESETS[name][1]); self._busy = False
         self._edited()
+
+    def _show_bottom(self, on):
+        self.view.show_bottom = on
+        self.view.update()
 
     def _swatches(self):
         for button, colour in ((self.colour_btn, self.colour), (self.ink_btn, self.ink)):
@@ -546,6 +595,10 @@ class GridBoxPanel(QWidget):
         self.lid_fit.setEnabled(lid and style != "sleeve")
         self.lid_depth.setEnabled(lid and style != "sleeve" and spec.lid_fit == "custom")
         self.lid_play.setEnabled(lid)
+        self.divider_style.setEnabled(spec.paper_t < 0.6 and spec.rows * spec.cols > 1)          # thick board is one layer
+        for side, combo in self.side_cards.items():                          # a sleeve is open at two ends
+            open_end = lid and style == "sleeve" and side in (("left", "right") if box.dims["outer"][0] > box.dims["outer"][1] else ("front", "back"))
+            combo.setEnabled(lid and not open_end)
         self.view.show_box(box, self.art(spec))
         outer = dm["lid_outer"] or dm["outer"]
         self.size_lbl.setText(f"Box {outer[0]:.1f} x {outer[1]:.1f} x {dm['height']:.1f} mm  ·  walls {dm['wall']:g} mm  ·  {len(box.pieces)} different pieces")

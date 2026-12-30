@@ -1,4 +1,4 @@
-# Card Print Studio 1.1.0
+# Card Print Studio 1.2.0
 
 A new tool for creating, designing and manufacturing card games.
 
@@ -21,6 +21,10 @@ It replaces a manual Word workflow. It is independent of Acrylic Studio (own exe
 * Build: `.\build.ps1` (icon, PyInstaller one-folder build)
 * Self test of the real GUI (also works for the packaged exe): `"Card Print Studio.exe" --selftest out_folder`
 * Tests: `.venv\Scripts\python.exe -m pytest tests -q`
+
+## New in 1.2.0
+* **Box art:** a character for each side, the cards' shaded name plate, game info in a corner of your choice, and a design for the bottom of the box.
+* **Dividers:** a folded one-piece style with end tabs, or two pieces glued back to back.
 
 ## New in 1.1.0
 * **3D view** of cards (Deck manager): turn them, and stack, cascade or fan them.

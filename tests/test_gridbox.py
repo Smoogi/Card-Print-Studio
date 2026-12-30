@@ -185,7 +185,7 @@ def test_my_card_size_and_measured_stack(win):
 @pytest.mark.parametrize("construction", ["tabs", "panels"])
 def test_card_style_art_reaches_the_3d_lid(win, style, construction):
     g = win.inserts; g.refresh()
-    g.card_style.setChecked(True); g.lid_card.setCurrentIndex(1); g.side_card.setCurrentIndex(1)
+    g.card_style.setChecked(True); g.lid_card.setCurrentIndex(1); g.side_cards['front'].setCurrentIndex(1); g.side_cards['left'].setCurrentIndex(2)
     g.lid_style.setCurrentIndex(g.lid_style.findData(style)); g.lid_notch.setCurrentIndex(g.lid_notch.findData("long"))
     g.construction.setCurrentIndex(g.construction.findData(construction)); g.rebuild()
     assert g.spec().card_style and g.card_art(g.spec().lid_card) is not None
@@ -193,3 +193,72 @@ def test_card_style_art_reaches_the_3d_lid(win, style, construction):
     assert "top" in faces and len(faces) >= 3
     g.view.show_lid = True; g.view.resize(500, 400)
     assert not g.view.grab().isNull()
+
+
+@pytest.mark.parametrize("style", list(B.LID_STYLES))
+@pytest.mark.parametrize("construction", list(B.CONSTRUCTIONS))
+def test_every_lid_side_is_named_once(style, construction):
+    box = B.design(spec(lid_style=style, construction=construction))
+    sides = [f.side for p in box.pieces for f in p.faces if f.role == "lid_side"]
+    assert len(sides) == len(set(sides)) == (2 if style == "sleeve" else 4)
+
+
+def test_old_single_side_character_fills_all_four():
+    s = B.GridSpec.from_dict({"side_card": "abc"})
+    assert (s.front_card, s.back_card, s.left_card, s.right_card, s.side_card) == ("abc",) * 4 + ("",)
+
+
+@pytest.mark.parametrize("corner", ["tl", "br"])
+@pytest.mark.parametrize("where", list(B.INFO_PLACES))
+def test_game_info_and_bottom_are_drawn_and_saved(win, corner, where):
+    g = win.inserts; g.refresh()
+    g.rebuild(); plain = g.view.bottom_image()
+    g.info_corner.setCurrentIndex(g.info_corner.findData(corner)); g.info_where.setCurrentIndex(g.info_where.findData(where))
+    g.players.setText("2-4 players"); g.play_time.setText("30 min"); g.age.setText("10+")
+    g.bottom_text.setPlainText("A long description of the game. " * 8); g.bottom_title.setChecked(True)
+    g.bottom_card.setCurrentIndex(1); g.rebuild()
+    saved = B.GridSpec.from_dict(win.project.data.grid_box)
+    assert (saved.info_corner, saved.info_where, saved.players, saved.bottom_title) == (corner, where, "2-4 players", True)
+    assert B.has_bottom(saved) and g.view.bottom_image() != plain
+    g.bottom_on.setChecked(True); g.view.resize(500, 400)
+    assert not g.view.grab().isNull()
+    g.load(B.GridSpec()); g.load(saved)
+    assert g.spec().bottom_text == saved.bottom_text and g.spec().info_corner == corner
+
+
+@pytest.mark.parametrize("depth", [14.0, 18.0, 37.0])
+@pytest.mark.parametrize("construction", list(B.CONSTRUCTIONS))
+def test_notched_sides_are_recognised(construction, depth):
+    s = spec(construction=construction, lid_notch="long", lid_depth=depth)
+    box = B.design(s)
+    notched = [f.side for p in box.pieces for f in p.faces if f.role == "lid_side" and B._has_notch(p, f, s)]
+    assert len(notched) == 2
+
+
+@pytest.mark.parametrize("rows,cols", [(1, 2), (2, 1), (2, 2), (3, 3)])
+@pytest.mark.parametrize("style", list(B.DIVIDERS))
+def test_both_divider_styles(rows, cols, style):
+    box = B.design(spec(rows=rows, cols=cols, divider_style=style))
+    dividers = [p for p in box.pieces if p.name.startswith("Divider")]
+    assert len(dividers) == rows + cols - 2
+    for p in dividers:
+        assert p.copies == (1 if style == "folded" else 2)
+        for poly in p.cut:
+            assert G.polygon_is_simple(poly)
+            assert all(-1e-6 <= x <= p.w + 1e-6 and -1e-6 <= y <= p.h + 1e-6 for x, y in poly)
+    assert any(("along its top" in line) == True for line in box.steps) == (style == "folded")
+
+
+def test_folded_slots_let_the_two_directions_lock():
+    box = B.design(spec(rows=2, cols=2, divider_style="folded"))
+    a, b = (next(p for p in box.pieces if p.name == n) for n in ("Divider A1", "Divider B1"))
+    h = box.dims["divider_h"]
+    assert len(a.cut) == 2 and len(b.cut) == 1                     # A: a window over its top fold; B: notches at the floor
+    ys = [y for _, y in a.cut[1]]
+    assert (min(ys), max(ys)) == pytest.approx((h / 2, h * 1.5))
+    assert a.h == b.h == pytest.approx(2 * h)
+
+
+def test_thick_board_dividers_stay_single(win):
+    box = B.design(spec(material="board2", paper_t=2.0, construction="panels", divider_style="folded"))
+    assert {p.copies for p in box.pieces if p.name.startswith("Divider")} == {1} and box.dims["divider_style"] == "glued"

@@ -223,7 +223,9 @@ The **Inserts** workspace (Ctrl+5) designs a box with compartments and exports i
 1. **Layout:** choose rows and columns, then pick decks for each compartment. **+ Add deck** stacks another deck underneath. **False bottoms** raises shorter stacks to the height of the tallest.
 2. **Cards:** choose your sleeves, or *No sleeves (my cards)* to use the size of your decks. Measure a stack with a ruler and press **Set** to get the thickness of one card.
 3. **Material and lid:** card folds with glue tabs, cardboard is half-cut and bent, thick board uses separate walls. Pick a lift-off lid, hinged flap or slide-on sleeve, how far it reaches, and finger notches.
-4. **Artwork:** colours, title, a checkerboard and border like your cards, a character from a card on the lid and sides, or your own lid picture.
+4. **Artwork:** colours, title, a checkerboard and border like your cards, a character from a card on the lid and one for each side, or your own lid picture.
+5. **Game info:** players, play time and age in a corner you pick, on the lid or on the bottom.
+6. **Bottom of the box:** the game name, a character and your own text. Tick *Look underneath* in the preview to see it.
 
 The **3D preview** shows the filled box (drag to turn, tick *Show the lid*); **Flat pieces** shows what gets printed and cut.
 

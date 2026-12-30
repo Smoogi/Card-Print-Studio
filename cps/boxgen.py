@@ -25,6 +25,10 @@ MATERIALS = {"card250": ("250 g card (print, cut, fold)", 0.30, "tabs"),
 LID_STYLES = {"liftoff": "Lift-off lid", "hinged": "Hinged flap lid", "sleeve": "Slide-on sleeve"}
 LID_FITS = {"custom": "Set depth", "half": "Halfway down", "full": "All the way to the bottom"}
 LID_NOTCHES = {"none": "None", "long": "On the long sides", "short": "On the short sides"}
+SIDES = ("front", "back", "left", "right")
+INFO_CORNERS = {"none": "Not shown", "tl": "Top left", "tr": "Top right", "bl": "Bottom left", "br": "Bottom right"}
+INFO_PLACES = {"top": "On top of the lid", "bottom": "On the bottom of the box"}
+DIVIDERS = {"folded": "Folded, one piece with end tabs", "glued": "Two pieces glued back to back"}
 CONSTRUCTIONS = {"tabs": "One piece with glue tabs", "bend": "One piece, half-cut and bend", "panels": "Separate floor and walls"}
 
 
@@ -52,6 +56,7 @@ class GridSpec:
     lid_fit: str = "custom"                          # custom (lid_depth) | half | full
     lid_notch: str = "none"                          # finger notches: none | long | short
     scoops: bool = True
+    divider_style: str = "folded"                    # folded | glued (card only; thick board is a single piece)
     sheet_name: str = "A4"
     sheet_w: float = 210.0
     sheet_h: float = 297.0
@@ -62,7 +67,20 @@ class GridSpec:
     image: str = ""                                  # project asset drawn on the lid
     card_style: bool = False                         # checkerboard and pixel border, like the cards
     lid_card: str = ""                               # card whose character goes on the lid
-    side_card: str = ""                              # card whose character goes on the lid's sides
+    side_card: str = ""                              # older boxes: one character for all four sides
+    front_card: str = ""                             # one character for each side
+    back_card: str = ""
+    left_card: str = ""
+    right_card: str = ""
+    info_corner: str = "none"                        # none | tl | tr | bl | br
+    info_where: str = "top"                          # top (of the lid) | bottom (of the box)
+    players: str = ""
+    play_time: str = ""
+    age: str = ""
+    info_extra: str = ""
+    bottom_title: bool = False                       # underside of the box
+    bottom_card: str = ""
+    bottom_text: str = ""
     fold_style: str = "score"
 
     def parts(self, i):
@@ -79,7 +97,11 @@ class GridSpec:
     @staticmethod
     def from_dict(d: dict) -> "GridSpec":
         names = {f.name for f in fields(GridSpec)}
-        return GridSpec(**{k: v for k, v in (d or {}).items() if k in names})
+        s = GridSpec(**{k: v for k, v in (d or {}).items() if k in names})
+        if s.side_card and not any(getattr(s, f"{side}_card") for side in SIDES):
+            for side in SIDES: setattr(s, f"{side}_card", s.side_card)
+        s.side_card = ""
+        return s
 
     def to_dict(self): return asdict(self)
 
@@ -93,6 +115,7 @@ class Face:
     w: float
     h: float
     turn: int = 0
+    side: str = ""                                   # front | back | left | right, for the lid's sides
 
 
 @dataclass
@@ -126,12 +149,12 @@ def _piece(name, label, cut, fold=(), faces=(), copies=1):
     x0, y0 = min(xs), min(ys)
     mv = lambda p: (p[0] - x0, p[1] - y0)
     return Piece(name, [[mv(p) for p in cut]], [(mv(a), mv(b)) for a, b in fold], [], max(xs) - x0, max(ys) - y0, label,
-                 [Face(f.role, f.x - x0, f.y - y0, f.w, f.h, f.turn) for f in faces], copies)
+                 [Face(f.role, f.x - x0, f.y - y0, f.w, f.h, f.turn, f.side) for f in faces], copies)
 
 
 def _cross_faces(Fx, Fy, H, top, side):
-    return [Face(top, 0, 0, Fx, Fy), Face(side, 0, Fy, Fx, H, 0), Face(side, 0, -H, Fx, H, 180),
-            Face(side, -H, 0, H, Fy, 90), Face(side, Fx, 0, H, Fy, 270)]
+    return [Face(top, 0, 0, Fx, Fy), Face(side, 0, Fy, Fx, H, 0, "front"), Face(side, 0, -H, Fx, H, 180, "back"),
+            Face(side, -H, 0, H, Fy, 90, "left"), Face(side, Fx, 0, H, Fy, 270, "right")]
 
 
 def tray(s: GridSpec, name, Fx, Fy, H, row_centres, scoops, is_lid):
@@ -143,7 +166,7 @@ def tray(s: GridSpec, name, Fx, Fy, H, row_centres, scoops, is_lid):
         proto = G.InsertSpec(sleeve_w=s.card_w, sleeve_h=s.card_h, slack=s.slack, paper_t=t, height=H, tab_w=min(12.0, H - 2),
                              notch_r=12.0 if scoops else 0.0, notch_ends="both" if scoops else "none")
         part = G.tray_part(proto, Fx, Fy, row_centres if scoops else [])
-        faces = [Face(f.role, f.x + H, f.y + H, f.w, f.h, f.turn) for f in _cross_faces(Fx, Fy, H, top, side)]
+        faces = [Face(f.role, f.x + H, f.y + H, f.w, f.h, f.turn, f.side) for f in _cross_faces(Fx, Fy, H, top, side)]
         return [Piece(name, part.cut, part.fold, [], part.w, part.h, label, faces, 1)]
     if s.construction == "bend":
         cut = [(0, -H), (Fx, -H), (Fx, 0), (Fx + H, 0), (Fx + H, Fy), (Fx, Fy), (Fx, Fy + H), (0, Fy + H), (0, Fy), (-H, Fy), (-H, 0), (0, 0)]
@@ -170,6 +193,11 @@ def tray(s: GridSpec, name, Fx, Fy, H, row_centres, scoops, is_lid):
         else:
             cut = _rect(0, 0, length, H)
         piece_name = f"{label} {wall}"
+        if is_lid:                                          # one piece per side, so each can have its own picture
+            for where in (("left", "right") if wall == "long wall" else ("front", "back")):
+                one = f"{piece_name} {where}"
+                out.append(_piece(one, one.capitalize(), list(cut), list(fold), [Face(side, 0, 0, length, H, 0, where)], 1))
+            continue
         out.append(_piece(piece_name, f"{piece_name.capitalize()} (cut {copies})", cut, fold, [Face(side, 0, 0, length, H)], copies))
     return out
 
@@ -193,6 +221,40 @@ def divider(s: GridSpec, name, length, height, slots, slot_w, from_top, foot, co
                 cut += [(x + slot_w / 2, height), (x + slot_w / 2, half), (x - slot_w / 2, half), (x - slot_w / 2, height)]
         cut += [(0, height)]
     return _piece(name, f"{name} (cut {copies})", cut, fold, (), copies)
+
+
+def folded_divider(s: GridSpec, name, length, height, slots, slot_w, from_top, foot):
+    """One strip folded over along its top, with a tab at each end for the box walls and, if `foot`, a strip for the floor."""
+    F, h, T, c, half = 6.0 if foot else 0.0, height, 8.0, 2.0, height / 2
+    bottom = 2 * F + 2 * h
+    notched = not from_top and bool(slots)                        # slots that open at the floor edge of both halves
+    cut = [(0, c), (c, 0), (length - c, 0), (length, c)] if F else [(0, 0)]
+    if notched and not F:
+        for x in slots:
+            cut += [(x - slot_w / 2, 0), (x - slot_w / 2, half), (x + slot_w / 2, half), (x + slot_w / 2, 0)]
+    if not F: cut.append((length, 0))
+    else: cut.append((length, F))
+    for y in (F, F + h):                                          # end tabs, one on each half
+        cut += [(length + T, y + c), (length + T, y + h - c), (length, y + h)]
+    if F: cut += [(length, bottom - c), (length - c, bottom), (c, bottom), (0, bottom - c), (0, F + 2 * h)]
+    else:
+        if notched:
+            for x in sorted(slots, reverse=True):
+                cut += [(x + slot_w / 2, bottom), (x + slot_w / 2, bottom - half), (x - slot_w / 2, bottom - half), (x - slot_w / 2, bottom)]
+        cut.append((0, bottom))
+    for y in (F + h, F):
+        cut += [(-T, y + h - c), (-T, y + c), (0, y)]
+    if not F: cut.pop()                                           # the outline closes on its first point
+    holes = [_rect(x - slot_w / 2, F + h - half, slot_w, height) for x in slots] if from_top else []
+
+    fold, at = [((0, F), (0, F + 2 * h)), ((length, F), (length, F + 2 * h))], 0.0
+    for x in (slots if from_top else []):                         # the top fold, broken at each slot
+        fold.append(((at, F + h), (x - slot_w / 2, F + h))); at = x + slot_w / 2
+    fold.append(((at, F + h), (length, F + h)))
+    if F: fold += [((0, F), (length, F)), ((0, F + 2 * h), (length, F + 2 * h))]
+    piece = _piece(name, name, cut, fold)
+    piece.cut += [[(x + T, y) for x, y in hole] for hole in holes]           # _piece moved the outline right by the tab
+    return [piece]
 
 
 def riser(s: GridSpec, number, label, width, length, height):
@@ -259,8 +321,9 @@ def hinged_lid(s: GridSpec, outer, H, depth):
     cut = [(p, 0), (W - p, 0), (W - p, G_), (W, G_), (W + depth, G_ + c), (W + depth, G_ + T - c), (W, G_ + T), (W, G_ + T + depth),
            (0, G_ + T + depth), (0, G_ + T), (-depth, G_ + T - c), (-depth, G_ + c), (0, G_), (p, G_)]
     fold = [((p, G_), (W - p, G_)), ((0, G_ + T), (W, G_ + T)), ((0, G_), (0, G_ + T)), ((W, G_), (W, G_ + T))]
-    faces = [Face("lid_top", 0, G_, W, T), Face("lid_side", 0, G_ + T, W, depth, 0),
-             Face("lid_side", -depth, G_, depth, T, 90), Face("lid_side", W, G_, depth, T, 270)]
+    faces = [Face("lid_top", 0, G_, W, T), Face("lid_side", 0, G_ + T, W, depth, 0, "front"),
+             Face("lid_side", -depth, G_, depth, T, 90, "left"), Face("lid_side", W, G_, depth, T, 270, "right"),
+             Face("lid_side", p, 0, W - 2 * p, G_, 180, "back")]
     return [_piece("Lid", "Hinged lid (bottom strip glues to the back wall)", cut, fold, faces)]
 
 
@@ -272,8 +335,8 @@ def sleeve(s: GridSpec, outer, H):
     xs = [0, a, a + b, 2 * a + b, 2 * a + 2 * b]
     cut = [(0, 0), (xs[4], 0), (xs[4] + flap, 4), (xs[4] + flap, length - 4), (xs[4], length), (0, length)]
     fold = [((x, 0), (x, length)) for x in xs[1:]]
-    faces = [Face("lid_top", 0, 0, a, length, 90), Face("lid_side", xs[1], 0, b, length, 270),
-             Face("floor", xs[2], 0, a, length), Face("lid_side", xs[3], 0, b, length, 90)]
+    faces = [Face("lid_top", 0, 0, a, length, 90), Face("lid_side", xs[1], 0, b, length, 270, "front" if outer[0] > outer[1] else "right"),
+             Face("floor", xs[2], 0, a, length, 90), Face("lid_side", xs[3], 0, b, length, 90, "back" if outer[0] > outer[1] else "left")]
     pieces = [_piece("Sleeve", "Sleeve (glue the narrow flap inside)", cut, fold, faces)]
     if s.lid_notch != "none":                                    # thumb holes at both open ends of the top and underside
         piece = pieces[0]
@@ -308,12 +371,18 @@ def design(s: GridSpec) -> Box:
 
     hd = max(8.0, H - 3.0)
     dividers = 2 if thin else 1
+    folded = thin and s.divider_style == "folded"
+
+    def wall(name, length, slots, from_top, foot):
+        if folded: return folded_divider(s, name, length, hd, slots, d, from_top, foot)[0]
+        return divider(s, name, length, hd, slots, d, from_top, foot, dividers)
+
     for i in range(cols - 1):                                # walls running front to back
         slots = [r * (Lc + d) - d / 2 for r in range(1, rows)]
-        pieces.append(divider(s, f"Divider A{i + 1}", IL - 0.6, hd, slots, d, True, thin and rows == 1, dividers))
+        pieces.append(wall(f"Divider A{i + 1}", IL - 0.6, slots, True, thin and rows == 1))
     for i in range(rows - 1):                                # walls running side to side
         slots = [c * (Wc + d) - d / 2 for c in range(1, cols)]
-        pieces.append(divider(s, f"Divider B{i + 1}", IW - 0.6, hd, slots, d, False, thin and cols == 1, dividers))
+        pieces.append(wall(f"Divider B{i + 1}", IW - 0.6, slots, False, thin and cols == 1))
 
     raised = [0.0] * len(stacks)
     if s.risers:
@@ -380,7 +449,7 @@ def design(s: GridSpec) -> Box:
 
     dims = {"cell": (Wc, Lc), "gap": d, "inner": (IW, IL), "outer": outer, "lid_outer": lid_outer, "wall": H, "height": total_h,
             "rows": rows, "cols": cols, "stacks": stacks, "divider_h": hd, "floor": (Fx, Fy),
-            "parts": [s.parts(i) for i in range(rows * cols)], "raised": raised, "lid_depth": depth}
+            "parts": [s.parts(i) for i in range(rows * cols)], "raised": raised, "lid_depth": depth, "divider_style": "folded" if folded else "glued"}
     return Box(s, pieces, sheets, oversize, dims, warnings, _steps(s, dims, thin))
 
 
@@ -405,9 +474,16 @@ def _steps(s, dims, thin):
                 "Glue the two short walls on top of the floor, then the long walls so that they cover the ends of the short ones." +
                 (" The flaps go under the floor and inside the corners." if thin else "")]
     if dims["rows"] > 1 or dims["cols"] > 1:
-        if thin:
+        folded = dims["divider_style"] == "folded"
+        if folded:
+            out.append("Fold each divider over along its top line and glue the two halves together. Bend the end tabs out, one each way.")
+        elif thin:
             out.append("Each divider is two pieces glued back to back.")
-        if dims["rows"] > 1 and dims["cols"] > 1:
+        if folded and dims["rows"] > 1 and dims["cols"] > 1:
+            out.append("Slot the A and B dividers into each other, set the grid in the base and glue the end tabs to the walls.")
+        elif folded:
+            out.append("Bend the bottom strips out too. Glue them to the floor and the end tabs to the walls.")
+        elif dims["rows"] > 1 and dims["cols"] > 1:
             out.append("Slot the A and B dividers into each other and drop the grid into the base.")
         else:
             out.append("Glue the dividers in place" + (" by their feet." if thin else " along the bottom edge."))
@@ -425,7 +501,7 @@ def _steps(s, dims, thin):
 
 # ------------------------------------------------------------------------------ drawing
 
-def _text(p, x, y, w, h, text, size, colour, turn=0, bold=True, family="Silkscreen", wrap=False):
+def _text(p, x, y, w, h, text, size, colour, turn=0, bold=True, family="Silkscreen", wrap=False, align="centre"):
     """Text centred in a box given in mm, shrunk to fit; `turn` rotates it about the middle."""
     from PySide6.QtCore import QRectF, Qt
     from PySide6.QtGui import QColor, QFont, QFontMetricsF
@@ -441,7 +517,7 @@ def _text(p, x, y, w, h, text, size, colour, turn=0, bold=True, family="Silkscre
         if need > bw * 18:
             f.setPixelSize(max(1, int(px * bw * 18 / need)))
     p.setFont(f); p.setPen(QColor(colour))
-    p.drawText(QRectF(-bw * 10, -bh * 10, bw * 20, bh * 20), (Qt.TextWordWrap if wrap else 0) | Qt.AlignCenter, text)
+    p.drawText(QRectF(-bw * 10, -bh * 10, bw * 20, bh * 20), (Qt.TextWordWrap if wrap else 0) | (Qt.AlignLeft | Qt.AlignVCenter if align == "left" else Qt.AlignCenter), text)
     p.restore()
 
 
@@ -478,12 +554,143 @@ def _has_notch(piece, f, s: GridSpec):
     other = 1 - axis
     lo, hi = (f.y, f.y + f.h) if axis == 0 else (f.x, f.x + f.w)
     pts = piece.cut[0]                                      # a notch leaves arc points just inside the edge, within the face
-    return any(lo < q[other] < hi and 0.05 < abs(q[axis] - level) < 1.5 for q in pts)
+    deep = f.w if axis == 0 else f.h
+    return any(lo < q[other] < hi and 0.05 < abs(q[axis] - level) < min(11.5, deep - 0.5) for q in pts)
+
+
+ICONS = {"players": ("..#....", ".###.#.", "..#.###", ".###.#.", "#####..", "#####..", "......."),
+         "time": (".#####.", "#..#..#", "#..#..#", "#..##.#", "#.....#", "#.....#", ".#####."),
+         "age": ("...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", ".#...#.")}
+
+
+def _plate(p, x, y, w, h, c, s: GridSpec):
+    """The nameplate of the cards: stepped corners with a darker edge along the bottom."""
+    from PySide6.QtCore import QPointF, QRectF, Qt
+    from PySide6.QtGui import QPolygonF
+    p.setPen(Qt.NoPen); p.setBrush(_mix("#ffffff", s.ink, 0.10))
+    p.drawPolygon(QPolygonF([QPointF(*q) for q in _stepped(x, y, w, h, c)]))
+    shade = _mix("#ffffff", s.ink, 0.42)
+    p.fillRect(QRectF(x + 2 * c, y + h - c, w - 4 * c, c), shade)
+    for dx, dy in ((0, 3), (c, 2)):
+        p.fillRect(QRectF(x + dx, y + h - dy * c if dx == 0 else y + h - 2 * c, c, c), shade)
+        p.fillRect(QRectF(x + w - c - dx, y + h - dy * c if dx == 0 else y + h - 2 * c, c, c), shade)
+
+
+def _title(p, x, y, w, h, title, size, s: GridSpec):
+    """The game's name, on a card-style plate that fits it."""
+    from PySide6.QtGui import QFont, QFontMetricsF
+    if not title: return
+    if s.card_style:
+        f = QFont("Silkscreen"); f.setBold(True); f.setPixelSize(100)
+        wide = QFontMetricsF(f).horizontalAdvance(title) / 100
+        size = min(size, max(1.0, (w - 5) / wide), h * 0.62)
+        c = min(1.0, h / 9)
+        pw, ph = min(w, wide * size + 6 * c + 1), min(h, size * 1.9 + c)
+        _plate(p, x + (w - pw) / 2, y + (h - ph) / 2, pw, ph, c, s)
+        _text(p, x, y - c / 2, w, h, title, size, s.ink)
+    else:
+        _text(p, x, y, w, h, title, size, s.ink)
+
+
+def info_rows(s: GridSpec):
+    rows = [("players", s.players), ("time", s.play_time), ("age", s.age), ("", s.info_extra)]
+    return [(icon, text.strip()) for icon, text in rows if text.strip()]
+
+
+def _info_size(s: GridSpec, fw, fh):
+    rows = info_rows(s)
+    if s.info_corner == "none" or not rows: return 0.0, 0.0
+    return min(36.0, fw * 0.36), min(len(rows) * 5.4 + 3.6, fh * 0.6)
+
+
+def _info(p, fw, fh, s: GridSpec):
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QColor
+    w, h = _info_size(s, fw, fh)
+    if not w: return
+    x = 4.0 if s.info_corner[1] == "l" else fw - 4.0 - w
+    y = 4.0 if s.info_corner[0] == "t" else fh - 4.0 - h
+    _plate(p, x, y, w, h, 0.9, s)
+    rows = info_rows(s)
+    line = (h - 3.6) / len(rows)
+    for i, (icon, text) in enumerate(rows):
+        top, left = y + 1.6 + i * line, x + 2.2
+        if icon:
+            cell = min(0.55, line / 8)
+            for r, bits in enumerate(ICONS[icon]):
+                for c, bit in enumerate(bits):
+                    if bit == "#": p.fillRect(QRectF(left + c * cell, top + (line - 7 * cell) / 2 + r * cell, cell, cell), QColor(s.ink))
+            left += 7 * cell + 1.6
+        _text(p, left, top, x + w - 2.0 - left, line, text, min(3.4, line * 0.7), s.ink, align="left")
+
+
+def _paragraph(p, x, y, w, h, text, s: GridSpec):
+    """Free text, wrapped and made smaller until it fits."""
+    from PySide6.QtCore import QRectF, Qt
+    from PySide6.QtGui import QFont, QFontMetricsF
+    size = 4.2
+    while size > 1.6:
+        f = QFont("Lato"); f.setPixelSize(int(size * 20))
+        need = QFontMetricsF(f).boundingRect(QRectF(0, 0, w * 20, 1e6), Qt.TextWordWrap | Qt.AlignCenter, text)
+        if need.height() <= h * 20 and need.width() <= w * 20: break
+        size -= 0.2
+    _text(p, x, y, w, h, text, size, s.ink, bold=False, family="Lato", wrap=True)
+
+
+def has_bottom(s: GridSpec):
+    return bool(s.bottom_title or s.bottom_card or s.bottom_text.strip() or (s.info_where == "bottom" and _info_size(s, 100, 100)[0]))
+
+
+def is_bottom_face(piece, f, s: GridSpec):
+    """Whether this is the underside people see: the sleeve's when there is one, otherwise the base's."""
+    return f.role == "floor" and (piece.name == "Sleeve") == bool(s.lid and s.lid_style == "sleeve")
+
+
+def decorated(piece, s: GridSpec):
+    """Pieces whose printed face carries a design that a piece label would spoil."""
+    return any(f.role == "lid_top" or (has_bottom(s) and is_bottom_face(piece, f, s)) for f in piece.faces)
+
+
+def _top_face(p, fw, fh, s: GridSpec, picture, title):
+    """The top of the lid: picture, name and game info, arranged so they stay out of each other's way."""
+    bw, bh = _info_size(s, fw, fh) if s.info_where == "top" else (0.0, 0.0)
+    low_info = bool(bw) and s.info_corner[0] == "b"                  # info in a bottom corner: the name moves up
+    if picture is None:
+        _title(p, fw * 0.08, fh * (0.12 if low_info and bh > fh * 0.34 else 0.36), fw * 0.84, fh * 0.28, title, min(13.0, fw * 0.1), s)
+    else:
+        room = max(fw * 0.3, fw - 2 * (bw + 6)) if bw else fw * 0.84
+        room = min(room, fw * 0.84)
+        _picture(p, picture, (fw - room) / 2, fh * (0.30 if low_info else 0.07), room, fh * 0.62)
+        _title(p, fw * 0.08, fh * (0.07 if low_info else 0.73), fw * 0.84, fh * 0.19, title, min(13.0, fw * 0.1), s)
+    if bw: _info(p, fw, fh, s)
+
+
+def _bottom_face(p, fw, fh, s: GridSpec, picture, title):
+    bw, bh = _info_size(s, fw, fh) if s.info_where == "bottom" else (0.0, 0.0)
+    low_info = bool(bw) and s.info_corner[0] == "b"
+    top, end = 6.0, fh - 6.0
+    if s.bottom_title:
+        band = fh * 0.17
+        if low_info:
+            _title(p, fw * 0.08, top, fw * 0.84, band, title, min(9.0, fw * 0.07), s); top += band + 2
+        else:
+            _title(p, fw * 0.08, end - band, fw * 0.84, band, title, min(9.0, fw * 0.07), s); end -= band + 2
+    if bw:                                                          # keep the content clear of the info box
+        if low_info: end = min(end, fh - bh - 6)
+        else: top = max(top, bh + 6)
+    left, right, height = 6.0, fw - 6.0, max(4.0, end - top)
+    words = s.bottom_text.strip()
+    if picture is not None:
+        wide = (right - left) * (0.32 if words else 1.0)
+        _picture(p, picture, left, top, wide, height); left += wide + 4
+    if words:
+        _paragraph(p, left, top, right - left, height, words, s)
+    if bw: _info(p, fw, fh, s)
 
 
 def draw_art(p, piece: Piece, s: GridSpec, image=None, bleed=0.0):
     """Colour, pattern, title and pictures on the printed side of a piece, in piece coordinates (mm).
-    `image` is the lid picture, or a dict with "picture", "lid" (character) and "side" (character)."""
+    `image` is the lid picture, or a dict with "picture", "lid", "bottom" and one character per side."""
     from PySide6.QtCore import QPointF, QRectF, Qt
     from PySide6.QtGui import QColor, QPainterPath, QPen, QPolygonF
     art = image if isinstance(image, dict) else {"picture": image}
@@ -504,38 +711,35 @@ def draw_art(p, piece: Piece, s: GridSpec, image=None, bleed=0.0):
         p.restore()
     title = s.title or s.name
     for f in piece.faces:
-        if f.role not in ("lid_top", "lid_side"): continue
+        bottom = has_bottom(s) and is_bottom_face(piece, f, s)
+        if f.role not in ("lid_top", "lid_side") and not bottom: continue
         x, y, w, h = f.x, f.y, f.w, f.h
         if s.card_style and min(w, h) > 14:                               # pixel border round the face
             p.setPen(QPen(QColor(s.ink), 0.7, Qt.SolidLine, Qt.FlatCap, Qt.MiterJoin)); p.setBrush(Qt.NoBrush)
             p.drawPolygon(QPolygonF([QPointF(*q) for q in _stepped(x + 2.2, y + 2.2, w - 4.4, h - 4.4, 0.9)]))
         fw, fh = (h, w) if f.turn in (90, 270) else (w, h)                # upright frame of this face
         p.save(); p.translate(x + w / 2, y + h / 2); p.rotate(f.turn); p.translate(-fw / 2, -fh / 2)
-        if f.role == "lid_top":
-            picture = have("picture") or have("lid")
-            if s.lid_style == "sleeve" and s.lid_notch != "none":         # clear of the thumb holes
+        if f.role == "lid_top" or bottom:
+            if s.lid_style == "sleeve" and s.lid_notch != "none" and s.lid:   # clear of the thumb holes
                 p.translate(fw * 0.14, 0); fw *= 0.72
-            if picture is not None:
-                _picture(p, picture, fw * 0.08, fh * 0.07, fw * 0.84, fh * 0.62)
-                band = (fw * 0.08, fh * 0.73, fw * 0.84, fh * 0.19)
-            else:
-                band = (fw * 0.08, fh * 0.36, fw * 0.84, fh * 0.28)
-            if s.card_style:
-                p.setPen(Qt.NoPen); p.setBrush(_mix("#ffffff", s.ink, 0.13))
-                p.drawPolygon(QPolygonF([QPointF(*q) for q in _stepped(*band, min(1.4, band[3] / 8))]))
-            _text(p, band[0] + 2, band[1], band[2] - 4, band[3], title, min(13.0, fw * 0.1), s.ink)
+            if bottom: _bottom_face(p, fw, fh, s, have("bottom"), title)
+            else: _top_face(p, fw, fh, s, have("picture") or have("lid"), title)
         else:
-            picture, left, top, deep = have("side"), 0.0, 0.0, fh
-            if f.role == "lid_side" and _has_notch(piece, f, s):
-                deep = fh * 0.55                                          # lettering keeps to the half away from the notch
-                top = fh - deep if f.turn == 180 and s.construction == "panels" else 0.0
+            picture, left, top, deep = have(f.side), 0.0, 0.0, fh
+            notch = min(11.0, fh - 4.0, fw / 2 - 5.0) if _has_notch(piece, f, s) else 0.0
             if picture is not None and fh >= 9:
                 tall = fh * 0.82
                 wide = tall * picture.width() / picture.height()
                 if wide < fw * 0.35:
                     _picture(p, picture, 4, (fh - tall) / 2, wide, tall)
                     left = wide + 6
-            _text(p, left, top, fw - left - (4 if left else 0), deep, title, min(6.0, min(fw, deep) * 0.5), s.ink)
+            x0, wide = left, fw - left - (4 if left else 0)
+            if notch and fh - notch - 1 >= 11:                            # deep sides: the name sits past the notch
+                deep = fh - notch - 1
+                top = fh - deep if f.turn == 180 and s.construction == "panels" else 0.0
+            elif notch:                                                   # shallow sides: the name sits beside it
+                x0 = fw / 2 + notch + 2; wide = fw - x0 - 4
+            _title(p, x0, top, wide, deep, title, min(6.0, min(fw, deep) * 0.5), s)
         p.restore()
 
 
@@ -579,7 +783,7 @@ def draw_sheet(p, sheet, s: GridSpec, image=None, art=True, lines=True, labels=T
         if it.rot:
             p.translate(it.part.h, 0); p.rotate(90)
         if art: draw_art(p, it.part, s, image)
-        if lines: draw_lines(p, it.part, labels)
+        if lines: draw_lines(p, it.part, labels and not (art and decorated(it.part, s)))
         p.restore()
 
 
@@ -659,7 +863,7 @@ def export_template(box: Box, path, image=None) -> int:
             p.save(); p.setClipRect(QRectF(m, m, uw, uh)); p.translate(m - ox, m - oy)
             if turned:
                 p.translate(pc.h, 0); p.rotate(90)
-            draw_art(p, pc, s, image); draw_lines(p, pc)
+            draw_art(p, pc, s, image); draw_lines(p, pc, not decorated(pc, s))
             p.restore()
             pen = QPen(QColor("#888888"), 0.2); pen.setStyle(Qt.DotLine); p.setPen(pen); p.setBrush(Qt.NoBrush)
             p.drawRect(QRectF(m, m, uw, uh))
